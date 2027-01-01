@@ -1,3 +1,5 @@
+from typing import override
+
 import torch
 from torch import nn
 from torch.nn import functional as F
@@ -16,6 +18,7 @@ class BasicCNN(nn.Module):
         self.fc1 = nn.Linear(9216, 128)
         self.fc2 = nn.Linear(128, 10)
 
+    @override
     def forward(self, x):
         """Forward pass for your feedback prediction network."""
         x = self.conv1(x)

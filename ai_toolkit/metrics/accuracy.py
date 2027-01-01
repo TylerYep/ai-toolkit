@@ -1,4 +1,5 @@
 from types import SimpleNamespace
+from typing import override
 
 import torch
 
@@ -6,6 +7,7 @@ from .metric import Metric
 
 
 class Accuracy(Metric):
+    @override
     def __repr__(self) -> str:
         return f"{self.name}: {100.0 * self.value:.2f}%"
 
@@ -13,6 +15,7 @@ class Accuracy(Metric):
     def calculate_accuracy(output: torch.Tensor, target: torch.Tensor) -> float:
         return (output.argmax(1) == target).float().sum().item()
 
+    @override
     def update(self, val_dict: SimpleNamespace) -> float:
         output, target = val_dict.output, val_dict.target
         accuracy = self.calculate_accuracy(output, target)

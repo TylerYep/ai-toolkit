@@ -5,7 +5,7 @@ import string
 import unicodedata
 import zipfile
 from pathlib import Path
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, override
 
 import torch
 import wget  # type: ignore[import-untyped]
@@ -28,13 +28,14 @@ class DatasetRNN(DatasetLoader):
         (xx, yy) = zip(*batch, strict=False)
         x_lens = torch.tensor([len(x) for x in xx])
         xx_pad = pad_sequence(
-            xx,
+            list(xx),
             batch_first=True,
             padding_value=0,
         )
         yy_pad = torch.stack(yy)
         return xx_pad, yy_pad, x_lens
 
+    @override
     def load_train_data(
         self, args: Arguments, device: torch.device, val_split: float = 0.2
     ) -> tuple[TensorDataLoader, TensorDataLoader, tuple[Any, ...]]:
@@ -44,6 +45,7 @@ class DatasetRNN(DatasetLoader):
         )
         return train_loader, val_loader, orig_dataset.model_params
 
+    @override
     def load_test_data(self, args: Arguments, device: torch.device) -> TensorDataLoader:
         collate_fn = self.get_collate_fn(device)
         test_set = LanguageWords(self.DATA_PATH)
@@ -98,9 +100,11 @@ class LanguageWords(TensorDataset):
 
         random.shuffle(self.data)
 
+    @override
     def __len__(self) -> int:
         return len(self.data)
 
+    @override
     def __getitem__(self, index: int) -> tuple[torch.Tensor, torch.Tensor]:
         line, category = self.data[index]
         category_tensor = torch.tensor([self.all_categories.index(category)])

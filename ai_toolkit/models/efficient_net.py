@@ -1,3 +1,5 @@
+from typing import override
+
 from efficientnet_pytorch import EfficientNet as ENet  # type: ignore[import-untyped]
 from torch import nn
 
@@ -15,6 +17,7 @@ class EfficientNet(nn.Module):
             else ENet.from_name(model_str, num_classes=num_classes)
         )
 
+    @override
     def forward(self, x):
         """Forward pass for your network."""
         return self.efficient_net(x)

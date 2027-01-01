@@ -1,11 +1,12 @@
 from __future__ import annotations
 
 import sys
+from collections.abc import Sized
 from pathlib import Path
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, cast
 
 import torch
-from torch.utils.data import DataLoader, TensorDataset, random_split
+from torch.utils.data import DataLoader, Dataset, random_split
 from torch.utils.data.dataloader import default_collate
 
 if TYPE_CHECKING:
@@ -39,15 +40,15 @@ class DatasetLoader:
 
     def split_data(
         self,
-        orig_dataset: TensorDataset,
+        orig_dataset: Dataset[tuple[torch.Tensor, ...]],
         args: Arguments,
         device: torch.device,
         val_split: float,
     ) -> tuple[TensorDataLoader, TensorDataLoader]:
         collate_fn = self.get_collate_fn(device)
         generator_seed = torch.Generator().manual_seed(0)
-        orig_len = len(orig_dataset)
-        if args.num_examples:
+        orig_len = len(cast(Sized, orig_dataset))
+        if args.num_examples is not None and args.num_examples != 0:
             n = args.num_examples
             data_split = [n, n, orig_len - 2 * n]
             train_set, val_set = random_split(orig_dataset, data_split, generator_seed)[

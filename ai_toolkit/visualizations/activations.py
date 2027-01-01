@@ -1,5 +1,8 @@
 from __future__ import annotations
 
+from collections.abc import Callable
+from typing import cast
+
 import matplotlib.pyplot as plt
 import numpy as np
 import torch
@@ -19,7 +22,11 @@ def compute_activations(
         return
 
     model.eval()
-    _, activations = model.forward_with_activations(data)
+    forward_with_activations = cast(
+        Callable[[torch.Tensor], tuple[torch.Tensor, list[torch.Tensor]]],
+        model.forward_with_activations,
+    )
+    _, activations = forward_with_activations(data)
     NUM_EXAMPLES = 4
     NUM_SUBPLOTS = NUM_EXAMPLES * len(activations)
     _, axs = plt.subplots(NUM_SUBPLOTS // NUM_EXAMPLES, NUM_EXAMPLES)

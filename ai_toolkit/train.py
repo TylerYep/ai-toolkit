@@ -3,7 +3,7 @@ from __future__ import annotations
 import random
 import sys
 from types import SimpleNamespace
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, cast
 
 import numpy as np
 import torch
@@ -97,7 +97,7 @@ def load_model(
     init_params: tuple[Any, ...],
     loader: Iterator[Any],
 ) -> tuple[nn.Module, nn.Module, Optimizer, lr_scheduler.LRScheduler | None]:
-    criterion = get_loss_initializer(args.loss)()
+    criterion = cast(nn.Module, get_loss_initializer(args.loss)())
     model = get_model_initializer(args.model)(*init_params).to(device)
     optimizer = get_optimizer(args, model)
     scheduler = get_scheduler(args, optimizer) if args.scheduler else None

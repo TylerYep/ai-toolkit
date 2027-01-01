@@ -58,12 +58,17 @@ def save_checkpoint(state: dict[str, Any], is_best: bool, run_name: str = "") ->
 
 def load_checkpoint(checkpoint_path: Path, use_best: bool = False) -> dict[str, Any]:
     """
-    Loads torch checkpoint.
+    Loads a torch checkpoint.
+
+    Checkpoints contain Python and NumPy RNG state, so loading requires full
+    deserialization. Only load checkpoint files from trusted sources.
     Args:
         checkpoint_path: (string) filename which needs to be loaded
     """
     load_file = "model_best.pth.tar" if use_best else "checkpoint.pth.tar"
-    checkpoint: dict[str, Any] = torch.load(checkpoint_path / load_file)
+    checkpoint: dict[str, Any] = torch.load(
+        checkpoint_path / load_file, weights_only=False
+    )
     return checkpoint
 
 

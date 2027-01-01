@@ -1,4 +1,5 @@
 from types import SimpleNamespace
+from typing import override
 
 import torch
 
@@ -18,6 +19,7 @@ class Dice(Metric):
         union = torch.sum(dice_output, dim=1) + torch.sum(dice_target, dim=1)
         return ((2 * intersection + eps) / (union + eps)).sum().item()
 
+    @override
     def update(self, val_dict: SimpleNamespace) -> float:
         output, target = val_dict.output, val_dict.target
         dice_score = self.calculate_dice_coefficent(output, target)

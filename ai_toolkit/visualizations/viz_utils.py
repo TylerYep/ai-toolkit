@@ -24,6 +24,7 @@ def rearrange(orig_img: torch.Tensor) -> torch.Tensor:
     # Normalize image
     max_val = torch.max(img)
     min_val = torch.min(img)
+    img_data_max = 1.0
     if img.dtype == torch.float:
         img_data_max = 1
     elif img.dtype == torch.int:

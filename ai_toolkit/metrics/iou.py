@@ -1,4 +1,5 @@
 from types import SimpleNamespace
+from typing import override
 
 import torch
 
@@ -16,6 +17,7 @@ class IoU(Metric):
         union = (output | target).float().sum((1, 2)) + eps
         return (intersection / union).sum().item()
 
+    @override
     def update(self, val_dict: SimpleNamespace) -> float:
         output, target = val_dict.output, val_dict.target
         accuracy = self.calculate_iou(output, target)

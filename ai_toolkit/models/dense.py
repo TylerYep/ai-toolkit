@@ -1,3 +1,5 @@
+from typing import override
+
 from torch import nn
 
 
@@ -18,6 +20,7 @@ class DenseNet(nn.Module):
             nn.LogSoftmax(dim=1),
         )
 
+    @override
     def forward(self, x):
         """Forward pass for your feedback prediction network."""
         x = x.reshape((-1, 784))
