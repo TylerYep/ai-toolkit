@@ -1,3 +1,5 @@
+from typing import override
+
 from torch import nn
 
 
@@ -9,6 +11,7 @@ class BasicRNN(nn.Module):
         self.rnn = nn.RNN(max_word_len, hidden_size, batch_first=True)
         self.i2o = nn.Linear(hidden_size, output_size)
 
+    @override
     def forward(self, x):
         x, _ = self.rnn(x)
         x = x.squeeze()

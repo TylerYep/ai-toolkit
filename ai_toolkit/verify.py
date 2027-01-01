@@ -112,6 +112,7 @@ def overfit_example(
     data = batch_slice(data, batch_size, batch_dim)
     target = batch_slice(target, batch_size, batch_dim)
 
+    loss = torch.tensor(0.0, device=device)
     with tqdm(desc="Verify Model", total=max_iters, ncols=120) as pbar:
         for _ in range(max_iters):
             optimizer.zero_grad()

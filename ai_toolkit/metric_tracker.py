@@ -3,7 +3,7 @@ from __future__ import annotations
 import json
 from enum import Enum, unique
 from pathlib import Path
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, override
 
 import torch
 from torch import nn
@@ -57,6 +57,7 @@ class MetricTracker:
     def __getitem__(self, name: str) -> Metric:
         return self.metric_data[name]
 
+    @override
     def __eq__(self, other: object) -> bool:
         if isinstance(other, MetricTracker):
             for metric in self.metric_data:
@@ -68,9 +69,11 @@ class MetricTracker:
             return True
         return NotImplemented
 
+    @override
     def __hash__(self) -> int:
         return 0
 
+    @override
     def __repr__(self) -> str:
         return str(self.json_repr())
 

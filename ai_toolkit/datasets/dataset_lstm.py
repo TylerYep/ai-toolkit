@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from collections import defaultdict
 from pathlib import Path
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, override
 
 import torch
 from torch.utils.data import DataLoader
@@ -19,6 +19,7 @@ if TYPE_CHECKING:
 
 class DatasetLSTM(DatasetLoader):
     @staticmethod
+    @override
     def get_collate_fn(device: torch.device) -> Callable[[list[Any]], Any]:
         """
         for indices in batch_sampler:
@@ -39,6 +40,7 @@ class DatasetLSTM(DatasetLoader):
 
         return lambda x: map(to_device, sort_batch(*default_collate(x)))
 
+    @override
     def load_train_data(
         self, args: Arguments, device: torch.device, val_split: float = 0.2
     ) -> tuple[TensorDataLoader, TensorDataLoader, tuple[Any, ...]]:
@@ -48,6 +50,7 @@ class DatasetLSTM(DatasetLoader):
         )
         return train_loader, val_loader, (*orig_dataset.model_params, device)
 
+    @override
     def load_test_data(self, args: Arguments, device: torch.device) -> TensorDataLoader:
         collate_fn = self.get_collate_fn(device)
         test_set = LanguageWords(self.DATA_PATH)
@@ -99,11 +102,13 @@ class LanguageWords(TensorDataset):
         ):
             raise RuntimeError("Sizes do not match.")
 
+    @override
     def __getitem__(self, index):
         return (self.data_tensor[index], self.seq_lengths[index]), self.target_tensor[
             index
         ]
 
+    @override
     def __len__(self):
         return self.data_tensor.size(0)
 

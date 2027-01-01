@@ -1,3 +1,5 @@
+from typing import override
+
 import torch
 from torch import nn
 from torch.nn import functional as F
@@ -32,6 +34,7 @@ class BasicLSTM(nn.Module):
             torch.randn(1, batch_size, self.hidden_size).to(self.device),
         )
 
+    @override
     def forward(self, batch, lengths):
         hidden = self.init_hidden(batch.size(-1))  # type: ignore[no-untyped-call]
         embeds = self.embedding(batch)

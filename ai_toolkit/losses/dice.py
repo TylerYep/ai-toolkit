@@ -1,3 +1,5 @@
+from typing import override
+
 import torch
 from torch import nn
 
@@ -7,6 +9,7 @@ class DiceLoss(nn.Module):
         super().__init__()
         self.eps = eps
 
+    @override
     def forward(self, output: torch.Tensor, target: torch.Tensor) -> torch.Tensor:
         batch_size = output.shape[0]
         dice_target = target.reshape(batch_size, -1)

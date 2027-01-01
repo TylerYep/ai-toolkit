@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import random
 from pathlib import Path
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, override
 
 import numpy as np
 import torch
@@ -27,6 +27,7 @@ class DatasetPenn(DatasetLoader):
         self.CLASS_LABELS = ["YES", "NO"]
 
     @staticmethod
+    @override
     def get_collate_fn(device: torch.device) -> Callable[[list[Any]], Any]:
         def collate(x):
             data, target = tuple(zip(*x, strict=False))
@@ -42,6 +43,7 @@ class DatasetPenn(DatasetLoader):
             return Compose([ToTensor(), RandomHorizontalFlip(0.5)])
         return Compose([ToTensor()])
 
+    @override
     def load_train_data(
         self, args: Arguments, device: torch.device, val_split: float = 0.2
     ) -> tuple[TensorDataLoader, TensorDataLoader, tuple[Any, ...]]:
@@ -52,6 +54,7 @@ class DatasetPenn(DatasetLoader):
         init_params = ()
         return train_loader, val_loader, init_params
 
+    @override
     def load_test_data(self, args: Arguments, device: torch.device) -> TensorDataLoader:
         collate_fn = self.get_collate_fn(device)
         test_set = PennFudanDataset("data", self.get_transforms(train=False))
@@ -123,10 +126,11 @@ class PennFudanDataset(TensorDataset):
         self.imgs = sorted(Path(f"{root}/PNGImages").glob("*"))
         self.masks = sorted(Path(f"{root}/PedMasks").glob("*"))
 
-    def __getitem__(self, idx):
+    @override
+    def __getitem__(self, index):
         # load images and masks
-        img_path = self.imgs[idx].resolve()
-        mask_path = self.masks[idx].resolve()
+        img_path = self.imgs[index].resolve()
+        mask_path = self.masks[index].resolve()
         img = Image.open(img_path).convert("RGB")
         # note that we haven't converted the mask to RGB, because each color corresponds
         # to a different instance with 0 being background
@@ -158,7 +162,7 @@ class PennFudanDataset(TensorDataset):
         labels = torch.ones((num_objs,), dtype=torch.int64)
         masks = torch.as_tensor(masks, dtype=torch.uint8)
 
-        image_id = torch.tensor([idx])
+        image_id = torch.tensor([index])
         area = (boxes[:, 3] - boxes[:, 1]) * (boxes[:, 2] - boxes[:, 0])
         # suppose all instances are not crowd
         iscrowd = torch.zeros((num_objs,), dtype=torch.int64)
@@ -176,5 +180,6 @@ class PennFudanDataset(TensorDataset):
 
         return img, target
 
+    @override
     def __len__(self):
         return len(self.imgs)

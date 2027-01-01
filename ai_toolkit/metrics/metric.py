@@ -1,5 +1,6 @@
 from dataclasses import dataclass
 from types import SimpleNamespace
+from typing import override
 
 
 @dataclass
@@ -11,6 +12,7 @@ class Metric:
     def __post_init__(self) -> None:
         self.name = type(self).__name__
 
+    @override
     def __repr__(self) -> str:
         return f"{self.name}: {self.value:.4f}"
 

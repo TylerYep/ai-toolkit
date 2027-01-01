@@ -19,7 +19,7 @@ class Arguments:
 
     batch_dim: int
     batch_size: int
-    checkpoint: Path
+    checkpoint: Path | None
     config: str
     dataset: str
     epochs: int
@@ -33,7 +33,7 @@ class Arguments:
     no_save: bool
     no_verify: bool
     no_visualize: bool
-    num_examples: int
+    num_examples: int | None
     num_workers: int
     plot: bool
     save_dir: Path

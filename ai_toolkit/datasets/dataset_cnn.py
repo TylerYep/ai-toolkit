@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, override
 
 import torch
 from torch.utils.data import DataLoader
@@ -35,6 +35,7 @@ class DatasetCNN(DatasetLoader):
             [transforms.ToTensor(), transforms.Normalize((0.1307,), (0.3081,))]
         )
 
+    @override
     def load_train_data(
         self, args: Arguments, device: torch.device, val_split: float = 0.2
     ) -> tuple[TensorDataLoader, TensorDataLoader, tuple[Any, ...]]:
@@ -50,6 +51,7 @@ class DatasetCNN(DatasetLoader):
         init_params = (torch.Size((1, 28, 28)),)
         return train_loader, val_loader, init_params
 
+    @override
     def load_test_data(self, args: Arguments, device: torch.device) -> TensorDataLoader:
         collate_fn = self.get_collate_fn(device)
         test_set = datasets.FashionMNIST(

@@ -33,8 +33,8 @@ def create_class_visualization(
     - max_jitter: How much to gjitter the image as an implicit regularizer
     - show_every: How often to show the intermediate result
     """
-    dtype = torch.FloatTensor
-    model.type(dtype)  # type: ignore[arg-type]
+    dtype = torch.float32
+    model.to(dtype=dtype)
     l2_reg = kwargs.pop("l2_reg", 1e-3)
     learning_rate = kwargs.pop("learning_rate", 25)
     num_iterations = kwargs.pop("num_iterations", 100)
@@ -44,8 +44,8 @@ def create_class_visualization(
 
     # Randomly initialize the image as a PyTorch Tensor, and make it requires gradient.
     INPUT_SHAPE = data[0].unsqueeze(0).shape
-    img = torch.randn(INPUT_SHAPE).mul_(1.0)
-    img = img.type(dtype).requires_grad_()  # type: ignore[call-overload]
+    img = torch.randn(INPUT_SHAPE, dtype=dtype).mul_(1.0)
+    img.requires_grad_()
 
     for t in range(num_iterations):
         # Randomly jitter the image a bit; this gives slightly nicer results
@@ -80,4 +80,4 @@ def create_class_visualization(
             # plt.show()
 
     save_figure(run_name, "class_viz.png")
-    return img.data  # deprocess(img.data.cpu())
+    return img.detach().clone()

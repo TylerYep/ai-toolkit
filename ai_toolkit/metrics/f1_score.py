@@ -1,5 +1,5 @@
 from types import SimpleNamespace
-from typing import cast
+from typing import cast, override
 
 import torch
 from torch.nn import functional as F
@@ -32,6 +32,7 @@ class F1Score(Metric):
         f1_score = 1 - f1.mean()
         return cast(float, f1_score)
 
+    @override
     def update(self, val_dict: SimpleNamespace) -> float:
         y_pred, y_true = val_dict.output, val_dict.target
         f1_score = self.calculate_f1_score(y_pred, y_true)
