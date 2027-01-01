@@ -31,11 +31,11 @@ dependencies = [
 
 [dependency-groups]
 dev = [
-    "mypy",
     "pre-commit",
     "pytest",
     "pytest-cov",
     "ruff",
+    "ty",
     "types-setuptools",
 	"types-tqdm",
 ]
@@ -59,27 +59,6 @@ namespaces = false
 ai_toolkit = [
     "py.typed",
 ]
-
-[tool.mypy]
-strict = true
-warn_unreachable = true
-disallow_any_unimported = true
-extra_checks = true
-enable_error_code = "ignore-without-code"
-warn_return_any = false
-
-[[tool.mypy.overrides]]
-module = [
-    "ai_toolkit.datasets.*",
-]
-allow_untyped_defs = true
-allow_untyped_calls = true
-
-[[tool.mypy.overrides]]
-module = [
-    "ai_toolkit.models.*",
-]
-allow_untyped_defs = true
 
 [tool.pytest.ini_options]
 filterwarnings = [
@@ -129,3 +108,12 @@ lint.ignore = [
 	"N812",   # Lowercase `functional` imported as non-lowercase `F`
 	"NPY002", # Replace legacy `np.random.randn` call with `np.random.Generator`
 ]
+
+[tool.ty.rules]
+all = "error"
+
+[tool.ty.analysis]
+return-type-inference = "always"
+strict-generic-narrowing = true
+strict-equality-semantics = true
+respect-type-ignore-comments = true
